@@ -38,7 +38,7 @@ let onSessionExpired = null;
 }
 
 // The routes that must not refresh
-const NO_REFRESH_ROUTES = ["/api/auth/login", "/api/auth/refresh", 'api/auth/me'];
+const NO_REFRESH_ROUTES = ["/api/auth/login", "/api/auth/refresh", '/api/auth/me'];
 
 function isNoRefreshRoute(url) {
   return NO_REFRESH_ROUTES.includes(String(url).split("?")[0]);
