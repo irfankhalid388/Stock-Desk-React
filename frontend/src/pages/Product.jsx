@@ -11,23 +11,42 @@ export default function Products() {
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
+  const [search,setsearch]=useState('')
+  const[debouncesearch,setdebouncesearch]=useState('')
+
+  // search
+  useEffect(()=>{
+    const timer=setTimeout(() => {
+      setdebouncesearch(search)
+      setPage(1)
+    },400 );
+    return()=> clearTimeout(timer)
+  },[search])
 
   // LIST: load the products whenever the page number changes
   useEffect(() => {
+    let cancelled=false
     async function loadProducts() {
       try {
+        
         setLoading(true);
-        const data = await api.get(`/api/products?page=${page}`);
+        const data = await api.get(`/api/products?search=${encodeURIComponent(debouncesearch)}&page=${page}`);
+        if(cancelled) return
         setProducts(data.rows);
         setPages(data.pages);
         setError("");
       } catch (err) {
-        setError(err.status ? err.message : "Could not reach the server. Please try again.");
+        if(!cancelled){
+        setError(err.status ? err.message : "Could not reach the server. Please try again.")};
       } finally {
-        setLoading(false);
+        if(!cancelled){
+        setLoading(false)};
       }
     }
     loadProducts();
+    return()=>{
+      cancelled=true
+    }
   }, [page]);
 
   // DELETE
@@ -43,14 +62,28 @@ export default function Products() {
   }
 
   if (loading) return <p>loading...</p>;
-
-  return (
+ return (
     <div>
       <h1>Products</h1>
       {isAdmin && <Link to="/products/new">+ Add product</Link>}
+
+      {/* SEARCH: outside the loading check, so it never disappears while typing */}
+      <div>
+        <label htmlFor="search">Search</label>
+        <input
+          id="search"
+          type="text"
+          placeholder="Search by name or SKU"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
       {error && <p style={{ color: "crimson" }}>{error}</p>}
 
-      {products.length === 0 ? (
+      {loading ? (
+        <p>loading...</p>
+      ) : products.length === 0 ? (
         <p>no products found</p>
       ) : (
         <table>
