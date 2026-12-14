@@ -13,6 +13,7 @@ export default function Products() {
   const [pages, setPages] = useState(1);
   const [search,setsearch]=useState('')
   const[debouncesearch,setdebouncesearch]=useState('')
+  const [refresh,setrefresh]=useState(0)
 
   // search
   useEffect(()=>{
@@ -47,7 +48,7 @@ export default function Products() {
     return()=>{
       cancelled=true
     }
-  }, [page]);
+  }, [page,debouncesearch,refresh]);
 
   // DELETE
   async function handleDelete(id) {
@@ -55,13 +56,17 @@ export default function Products() {
     setError("");
     try {
       await api.del(`/api/products/${id}`);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+      if(products.length===1 && page>1){
+        setPage((prev)=>prev-1)
+      }
+      else{
+        setrefresh(()=>k+1)
+      }
     } catch (err) {
       setError(err.status ? err.message : "Could not reach the server. Please try again.");
     }
   }
 
-  if (loading) return <p>loading...</p>;
  return (
     <div>
       <h1>Products</h1>
@@ -75,7 +80,7 @@ export default function Products() {
           type="text"
           placeholder="Search by name or SKU"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => setsearch(e.target.value)}
         />
       </div>
 
