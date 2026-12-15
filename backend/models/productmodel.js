@@ -118,7 +118,7 @@ async function updatedata(id, data, userId) {
       await stockmovementModel.stock_movements(conn, {
         product_id: id,
         change_qty: change,
-        reason: 'adjsutment',
+        reason: 'adjustment',
         reference_id: null,
         user_id: userId,
         note: `Quantity changed from ${oldQuantity} to ${newQuantity} via product edit`,

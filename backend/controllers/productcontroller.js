@@ -33,7 +33,7 @@ async function show(req,res,next) {
     }
      const safeproduct=stripofcostprice(product,req.user.role)
     res.status(200).json({
-       safeproduct
+       product:safeproduct
     })
 }
 catch(err){
