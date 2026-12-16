@@ -14,6 +14,25 @@ export default function Products() {
   const [search,setsearch]=useState('')
   const[debouncesearch,setdebouncesearch]=useState('')
   const [refresh,setrefresh]=useState(0)
+  const [categoryNames, setCategoryNames] = useState({}); // NEW
+  const [adjusting, setAdjusting] = useState(null); // NEW: the product being adjusted
+   // NEW: category names (the products list only sends category_id)
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const list = await api.get("/api/categories");
+        const names = {};
+        list.forEach((c) => {
+          names[c.id] = c.name;
+        });
+        setCategoryNames(names);
+      } catch {
+        // names are optional: the table falls back to the id
+      }
+    }
+    loadCategories();
+  }, []);
+
 
   // search
   useEffect(()=>{
@@ -56,18 +75,18 @@ export default function Products() {
     setError("");
     try {
       await api.del(`/api/products/${id}`);
+        if (adjusting && adjusting.id === id) setAdjusting(null);
       if(products.length===1 && page>1){
         setPage((prev)=>prev-1)
       }
       else{
-        setrefresh(()=>k+1)
+        setrefresh((k)=>k+1)
       }
     } catch (err) {
       setError(err.status ? err.message : "Could not reach the server. Please try again.");
     }
   }
-
- return (
+return (
     <div>
       <h1>Products</h1>
       {isAdmin && <Link to="/products/new">+ Add product</Link>}
@@ -109,7 +128,7 @@ export default function Products() {
               <tr key={p.id}>
                 <td>{p.sku}</td>
                 <td>{p.name}</td>
-                <td>{p.category_name || p.category_id}</td>
+                <td>{categoryNames[p.category_id] ?? p.category_id}</td> {/* NEW */}
                 <td>{p.sale_price}</td>
                 {isAdmin && <td>{p.cost_price}</td>}
                 <td>{p.quantity}</td>
@@ -119,6 +138,8 @@ export default function Products() {
                     <Link to={`/products/${p.id}/edit`}>Edit</Link>
                     {" | "}
                     <button onClick={() => handleDelete(p.id)}>Delete</button>
+                    {" | "}
+                    <button onClick={() => setAdjusting(p)}>Stock adjust</button> {/* NEW */}
                   </td>
                 )}
               </tr>
@@ -134,6 +155,19 @@ export default function Products() {
       <button disabled={page >= pages} onClick={() => setPage((prev) => prev + 1)}>
         next
       </button>
+
+      {/* NEW: the panel sits outside the table, so a reload never hides it */}
+      {adjusting && (
+        <StockAdjustPanel
+          key={adjusting.id}
+          product={adjusting}
+          onDone={() => {
+            setAdjusting(null);
+            setrefresh((k) => k + 1);
+          }}
+          onCancel={() => setAdjusting(null)}
+        />
+      )}
     </div>
   );
 }
