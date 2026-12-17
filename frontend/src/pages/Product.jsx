@@ -157,7 +157,7 @@ return (
         next
       </button>
 
-      {/* NEW: the panel sits outside the table, so a reload never hides it */}
+      
       {adjusting && (
         <StockAdjustPanel
           key={adjusting.id}
