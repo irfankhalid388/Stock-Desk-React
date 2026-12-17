@@ -23,7 +23,7 @@ export default function ForgotPassword(){
 
       async function handleforgot(e){
       e.preventDefault()
-      submitting(true)
+      setSubmitting(true)
       seterror('')
       setmessage('')
           try{

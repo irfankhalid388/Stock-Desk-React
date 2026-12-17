@@ -1,69 +1,61 @@
 import { useState } from "react";
 import { api } from "../api/api";
+
 // reasons are fixed at the backend validate.js
-const reasons=[
-     { value: "purchase", label: "Purchase (new stock arrived)" },
+const REASONS = [
+  { value: "purchase", label: "Purchase (new stock arrived)" },
   { value: "sale", label: "Sale (manual)" },
   { value: "return", label: "Return" },
   { value: "adjustment", label: "Adjustment (correction)" },
 ];
 
-// error text 
-
-function errortext(err){
-    return err.status? err.message:'Could not reach the server.Please try again .'
+function errorText(err) {
+  return err.status
+    ? err.message
+    : "Could not reach the server. Please try again.";
 }
 
-// default the main function of  stock adjustment 
-
-export default function StockAdjustPanel(){
-    // hooks that we need in our next code 
-    const [changeQty, setChangeQty] = useState("");
+export default function StockAdjustPanel({ product, onDone, onCancel }) {
+  const [changeQty, setChangeQty] = useState("");
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-
-//   stock adjust is basically a form we will make a handle submit we  can handle it 
-
-async function handlesybmit(e){
-    e.preventDefault()
+  async function handleSubmit(e) {
+    e.preventDefault();
     setError("");
     setFieldErrors({});
     setSubmitting(true);
 
-    try{
-        await api.post(`/api/products/${product.id}/adjust`,{
-            change_qty:changeQty,
-            reason,
-            note:note.trim()
-        });
+    try {
+      await api.post(`/api/products/${product.id}/adjust`, {
+        change_qty: Number(changeQty),
+        reason,
+        note: note.trim(),
+      });
+      onDone(); // parent closes the panel and reloads the list
+    } catch (err) {
+      const hasFieldErrors = Object.keys(err.fieldErrors || {}).length > 0;
+      if (err.status === 422 && hasFieldErrors) {
+        setFieldErrors(err.fieldErrors);
+      } else if (err.status === 422) {
+        setError("Not enough stock for this change, or the product no longer exists.");
+      } else {
+        setError(errorText(err));
+      }
+      setSubmitting(false); // only on failure: on success the panel is already closed
     }
-    catch(err){
-const hasfielderrors=Object.keys(err.fieldErrors ||{} ).length>0
-if(err.status===422 && hasfielderrors){
-    setFieldErrors(err.fieldErrors);
-}
-else if(err.status === 422){
-setError("Not enough stock for this change, or the product no longer exists.");
-}
-else{
-    setError(errorText(err));
-}
-    }
-    finally{
-setSubmitting(false)
-    }
-}
-return (
+  }
+
+  return (
     <div style={{ marginTop: 20, border: "1px solid #ccc", padding: 10 }}>
       <h3>Adjust stock: {product.name}</h3>
       <p>Current quantity: {product.quantity}</p>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="change_qty">Change (10 adds stock, -3 removes stock)</label>
+        <label htmlFor="change_qty">Change </label>
         <input
           id="change_qty"
           type="number"

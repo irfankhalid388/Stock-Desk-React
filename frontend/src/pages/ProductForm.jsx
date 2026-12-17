@@ -37,6 +37,7 @@ export default function ProductForm() {
   const [loading, setLoading] = useState(isEdit);
   const [notFound, setNotFound] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showQtyHint, setShowQtyHint] = useState(false);
 
   // categories for the dropdown
   useEffect(() => {
@@ -185,19 +186,21 @@ export default function ProductForm() {
           onChange={handleChange}
         />
         <FieldError message={fieldErrors.sale_price} />
-
-        <label htmlFor="quantity">Quantity</label>
-        <input
-          id="quantity"
-          name="quantity"
-          type="number"
-          min="0"
-          value={form.quantity}
-          onChange={handleChange}
-          readOnly={isEdit}
-        />
-        {isEdit && <small>Use "Stock adjust" to change the quantity.</small>}
-        <FieldError message={fieldErrors.quantity} />
+<input
+  id="quantity"
+  name="quantity"
+  type="number"
+  min="0"
+  value={form.quantity}
+  onChange={handleChange}
+  readOnly={isEdit}
+  onFocus={() => setShowQtyHint(true)}
+  onBlur={() => setShowQtyHint(false)}
+/>
+{isEdit && showQtyHint && (
+  <p style={{ color: "red" }}>Use Stock adjust to change the quantity.</p>
+)}
+<FieldError message={fieldErrors.quantity} />
 
         <label htmlFor="reorder_level">Reorder level</label>
         <input

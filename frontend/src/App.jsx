@@ -9,7 +9,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Product";
 import ProductForm from "./pages/ProductForm";
-import Customers from "./pages/Customers";
+import Customers from "./pages/Customer";
 
 export default function App() {
   return (

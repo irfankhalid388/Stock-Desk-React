@@ -1,3 +1,4 @@
+import StockAdjustPanel from '../components/StockAdjustPanel'
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/api";
@@ -128,7 +129,7 @@ return (
               <tr key={p.id}>
                 <td>{p.sku}</td>
                 <td>{p.name}</td>
-                <td>{categoryNames[p.category_id] ?? p.category_id}</td> {/* NEW */}
+                <td>{categoryNames[p.category_id] ?? p.category_id}</td>
                 <td>{p.sale_price}</td>
                 {isAdmin && <td>{p.cost_price}</td>}
                 <td>{p.quantity}</td>
@@ -139,7 +140,7 @@ return (
                     {" | "}
                     <button onClick={() => handleDelete(p.id)}>Delete</button>
                     {" | "}
-                    <button onClick={() => setAdjusting(p)}>Stock adjust</button> {/* NEW */}
+                    <button onClick={() => setAdjusting(p)}>Stock adjust</button> 
                   </td>
                 )}
               </tr>
