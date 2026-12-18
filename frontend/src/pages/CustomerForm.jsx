@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link,  useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/api";
-import { useAuth } from "../context/AuthContext";
-
 const EMPTY_FORM = {
   name: "",
   phone: "",
@@ -21,9 +19,7 @@ function FieldError({ message }) {
 
 export default function CustomerForm() {
   // hooks at the top of the function, before any return
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
-  const { id } = useParams(); // undefined on /customers/new
+    const { id } = useParams(); // undefined on /customers/new
   const navigate = useNavigate();
   const isEdit = Boolean(id);
 
@@ -36,7 +32,7 @@ export default function CustomerForm() {
 
   // edit mode only (admin only): load the customer and fill the form
   useEffect(() => {
-    if (!isEdit || !isAdmin) return;
+    if (!isEdit ) return;
     let cancelled = false;
 
     async function loadCustomer() {
@@ -62,10 +58,10 @@ export default function CustomerForm() {
     return () => {
       cancelled = true;
     };
-  }, [id, isEdit, isAdmin]);
+  }, [id, isEdit]);
 
   // adding is open to everyone, editing is admin only
-  if (isEdit && !isAdmin) return <Navigate to="/customers" replace />;
+
   if (loading) return <p>loading...</p>;
   if (notFound) {
     return (

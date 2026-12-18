@@ -11,6 +11,7 @@ import Products from "./pages/Product";
 import ProductForm from "./pages/ProductForm";
 import Customers from "./pages/Customer";          
 import CustomerForm from "./pages/CustomerForm";   
+import CustomerSummary from "./pages/CustomerSummary";
 
 
 export default function App() {
@@ -31,7 +32,7 @@ export default function App() {
       <Route path="/customers" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
        <Route path="/customers/:id/edit" element={<ProtectedRoute><CustomerForm /></ProtectedRoute>} />
         <Route path="/customers/new" element={<ProtectedRoute><CustomerForm /></ProtectedRoute>} />
-
+<Route path="/customers/:id/summary" element={<ProtectedRoute><CustomerSummary /></ProtectedRoute>} />
         {/* anything else   */}
       <Route path="*" element={<h1>Not found</h1>} />
     </Routes>
